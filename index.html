@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nika Voice Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#050914;color:white;
+font-family:Tahoma,Arial,sans-serif;
+text-align:center;padding:25px 15px;
+}
+h1{color:#00bfff;font-size:30px}
+.subtitle{color:#8ba8c9}
+.circle{
+width:150px;height:150px;border-radius:50%;
+border:3px solid #00bfff;
+box-shadow:0 0 35px #007bff;
+margin:35px auto;display:flex;
+align-items:center;justify-content:center;
+font-size:65px;
+}
+button{
+background:#007bff;color:white;border:0;
+border-radius:14px;padding:14px 22px;
+font-size:16px;margin:7px;cursor:pointer;
+}
+button:active{background:#00bfff}
+#status{color:#00d9ff;margin:20px}
+#chat{
+background:#101b2c;border:1px solid #123b62;
+border-radius:15px;padding:15px;
+min-height:100px;margin-top:25px;
+text-align:right;line-height:2;
+}
+input{
+width:75%;padding:13px;border-radius:10px;
+border:1px solid #007bff;background:#101b2c;
+color:white;font-size:15px;
+}
+</style>
+</head>
+<body>
+
+<h1>💙 NIKA</h1>
+<p class="subtitle">دستیار شخصی هوشمند تو</p>
+
+<div class="circle">🎙️</div>
+
+<div id="status">نیکا آماده صحبت است</div>
+
+<button onclick="startListening()">🎤 صحبت با نیکا</button>
+<button onclick="speak('سلام، من نیکا هستم. چطور می‌توانم کمکت کنم؟')">🔊 صدای نیکا</button>
+
+<div id="chat">
+نیکا: سلام! من آماده‌ام ❤️
+</div>
+
+<br>
+<input id="message" placeholder="اینجا برای نیکا بنویس...">
+<button onclick="sendMessage()">ارسال</button>
+
+<script>
+const statusBox=document.getElementById("status");
+const chat=document.getElementById("chat");
+
+function speak(text){
+const msg=new SpeechSynthesisUtterance(text);
+msg.lang="fa-IR";
+msg.rate=0.95;
+msg.pitch=1.2;
+const voices=speechSynthesis.getVoices();
+const female=voices.find(v=>v.lang.startsWith("fa"));
+if(female)msg.voice=female;
+speechSynthesis.cancel();
+speechSynthesis.speak(msg);
+}
+
+function reply(text){
+chat.innerHTML+="<br><b>نیکا:</b> "+text;
+speak(text);
+}
+
+function processText(text){
+chat.innerHTML+="<br><b>تو:</b> "+text;
+
+if(text.includes("سلام")){
+reply("سلام عزیزم! خوبی؟");
+}
+else if(text.includes("ساعت")){
+reply("برای دیدن ساعت، ساعت گوشی‌ات را بررسی کن.");
+}
+else if(text.includes("یادم بنداز") || text.includes("یادآوری")){
+reply("برای تنظیم یادآوری، زمان و موضوعش را بنویس.");
+}
+else if(text.includes("خداحافظ")){
+reply("خداحافظ، منتظرت می‌مانم.");
+}
+else{
+reply("متوجه شدم. هنوز در حال یادگیری هستم. بیشتر برام توضیح بده.");
+}
+}
+
+function sendMessage(){
+const input=document.getElementById("message");
+const text=input.value.trim();
+if(!text)return;
+input.value="";
+processText(text);
+}
+
+function startListening(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+statusBox.innerText="مرورگر از تشخیص گفتار پشتیبانی نمی‌کند.";
+return;
+}
+const recognition=new SpeechRecognition();
+recognition.lang="fa-IR";
+recognition.onstart=()=>statusBox.innerText="نیکا گوش می‌دهد...";
+recognition.onend=()=>statusBox.innerText="نیکا آماده است";
+recognition.onresult=(event)=>{
+processText(event.results[0][0].transcript);
+};
+recognition.onerror=()=>statusBox.innerText="خطا در دریافت صدا";
+recognition.start();
+}
+
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+</script>
+</body>
+</html>
